@@ -207,10 +207,8 @@ class Child209 extends Company789 {
             $data .= "</td></tr>";
         }
         else {
-            // Read each line of the file
             while (($line = fgets($file)) !== false) {
 
-                // Split each product into columns
                 $myarray = explode(",", $line);
 
                 if (count($myarray) < 4) {
@@ -275,26 +273,37 @@ class Child209 extends Company789 {
                     throw new Exception("SQL query failed");
                 }
 
-                // Display each database record
                 while ($row = $result->fetch_assoc()) {
 
                     $data .= "<tr>";
 
                     $data .= "<td>" .
-                        htmlspecialchars((string)$row['productID']) .
-                        "</td>";
+                        htmlspecialchars(
+                            (string)$row['productID'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) . "</td>";
 
                     $data .= "<td>" .
-                        htmlspecialchars($row['productName']) .
-                        "</td>";
+                        htmlspecialchars(
+                            $row['productName'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) . "</td>";
 
                     $data .= "<td>" .
-                        htmlspecialchars((string)$row['price']) .
-                        "</td>";
+                        htmlspecialchars(
+                            (string)$row['price'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) . "</td>";
 
                     $data .= "<td>" .
-                        htmlspecialchars($row['productDescription']) .
-                        "</td>";
+                        htmlspecialchars(
+                            $row['productDescription'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) . "</td>";
 
                     $data .= "</tr>";
                 }
@@ -315,7 +324,100 @@ class Child209 extends Company789 {
         return $data;
     }
 
-    // Create the main section of the website
+    // ------------------ lab 13 methods ------------------
+
+    // Read contact information from MySQL
+    public function getContacts926() {
+
+        // Create the HTML headline and table
+        $data = "<h3>Database Contacts</h3>";
+        $data .= "<table border='1' style='width:100%'>";
+
+        // Table headings
+        $data .= "<tr>";
+        $data .= "<th>Contact Name</th>";
+        $data .= "<th>Department</th>";
+        $data .= "<th>Phone Number</th>";
+        $data .= "<th>Email Address</th>";
+        $data .= "</tr>";
+
+        // Check the existing database connection
+        if (!($this->sqldb8 instanceof mysqli)) {
+            $data .= "<tr><td colspan='4'>";
+            $data .= "Database connection unavailable";
+            $data .= "</td></tr>";
+        }
+        else {
+            try {
+                // Retrieve records from ContactsTable
+                $sql = "SELECT contactName, contactDepartment, ";
+                $sql .= "contactPhone, contactEmail ";
+                $sql .= "FROM ContactsTable";
+
+                $result = $this->sqldb8->query($sql);
+
+                if ($result === false) {
+                    throw new Exception("Contacts SQL query failed");
+                }
+
+                // Create a table row for every contact
+                while ($row = $result->fetch_assoc()) {
+
+                    $data .= "<tr>";
+
+                    $data .= "<td>" .
+                        htmlspecialchars(
+                            $row['contactName'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) . "</td>";
+
+                    $data .= "<td>" .
+                        htmlspecialchars(
+                            $row['contactDepartment'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) . "</td>";
+
+                    $data .= "<td>" .
+                        htmlspecialchars(
+                            $row['contactPhone'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) . "</td>";
+
+                    $data .= "<td>" .
+                        htmlspecialchars(
+                            $row['contactEmail'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) . "</td>";
+
+                    $data .= "</tr>";
+                }
+
+                // Free the database result
+                $result->free();
+            }
+            catch (Exception $e) {
+                error_log("Lab 13 SQL error: " . $e->getMessage());
+
+                $data .= "<tr><td colspan='4'>";
+                $data .= "Unable to retrieve database contacts";
+                $data .= "</td></tr>";
+            }
+        }
+
+        // Close the HTML table
+        $data .= "</table>";
+
+        // Return the completed HTML
+        return $data;
+    }
+
+    // ------------------ main page method ------------------
+
+    // Create the selected main section
     public function getMain844() {
 
         $page = ucfirst($this->whichpage);
@@ -333,10 +435,11 @@ class Child209 extends Company789 {
             $data .= $this->getSqlProduct909();
         }
         else if ($page == "Support") {
-            // Support page content added in future labs
+            // Support page added in future labs
         }
         else if ($page == "Contacts") {
-            // Contacts page content added in future labs
+            // Lab 13 - Contact information from MySQL
+            $data .= $this->getContacts926();
         }
         else {
             $data = "<h1>Error Unknown web page requested ($page)</h1>";
@@ -366,7 +469,7 @@ print $object925->getHeader935(
 $object925->create_navbar_array();
 print $object925->getNavBar457();
 
-// Determine and display selected page
+// Determine and display the selected page
 $object925->setWhichPage();
 print $object925->getMain844();
 
