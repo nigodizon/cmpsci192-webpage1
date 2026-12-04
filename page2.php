@@ -329,7 +329,6 @@ class Child209 extends Company789 {
     // Read contact information from MySQL
     public function getContacts926() {
 
-        // Create the HTML headline and table
         $data = "<h3>Database Contacts</h3>";
         $data .= "<table border='1' style='width:100%'>";
 
@@ -341,7 +340,7 @@ class Child209 extends Company789 {
         $data .= "<th>Email Address</th>";
         $data .= "</tr>";
 
-        // Check the existing database connection
+        // Check database connection
         if (!($this->sqldb8 instanceof mysqli)) {
             $data .= "<tr><td colspan='4'>";
             $data .= "Database connection unavailable";
@@ -360,7 +359,6 @@ class Child209 extends Company789 {
                     throw new Exception("Contacts SQL query failed");
                 }
 
-                // Create a table row for every contact
                 while ($row = $result->fetch_assoc()) {
 
                     $data .= "<tr>";
@@ -396,7 +394,6 @@ class Child209 extends Company789 {
                     $data .= "</tr>";
                 }
 
-                // Free the database result
                 $result->free();
             }
             catch (Exception $e) {
@@ -408,10 +405,84 @@ class Child209 extends Company789 {
             }
         }
 
-        // Close the HTML table
         $data .= "</table>";
 
-        // Return the completed HTML
+        return $data;
+    }
+
+    // ------------------ lab 14 methods ------------------
+
+    // Read questions and answers from MySQL
+    public function getFAQ452() {
+
+        // Create HTML headline and table
+        $data = "<h3>Database FAQ</h3>";
+        $data .= "<table border='1' style='width:100%'>";
+
+        // Check database connection
+        if (!($this->sqldb8 instanceof mysqli)) {
+            $data .= "<tr><td colspan='2'>";
+            $data .= "Database connection unavailable";
+            $data .= "</td></tr>";
+        }
+        else {
+            try {
+                // Retrieve FAQ records
+                $sql = "SELECT question, answer FROM FAQTable";
+
+                $result = $this->sqldb8->query($sql);
+
+                if ($result === false) {
+                    throw new Exception("FAQ SQL query failed");
+                }
+
+                // Create one row for each question and answer
+                while ($row = $result->fetch_assoc()) {
+
+                    $question = htmlspecialchars(
+                        $row['question'],
+                        ENT_QUOTES,
+                        'UTF-8'
+                    );
+
+                    $answer = htmlspecialchars(
+                        $row['answer'],
+                        ENT_QUOTES,
+                        'UTF-8'
+                    );
+
+                    $data .= "<tr>";
+
+                    // First column: Question
+                    $data .= "<td>";
+                    $data .= "<b>Question: </b>";
+                    $data .= $question;
+                    $data .= "</td>";
+
+                    // Second column: Answer
+                    $data .= "<td>";
+                    $data .= "<b>Answer: </b>";
+                    $data .= $answer;
+                    $data .= "</td>";
+
+                    $data .= "</tr>";
+                }
+
+                $result->free();
+            }
+            catch (Exception $e) {
+                error_log("Lab 14 SQL error: " . $e->getMessage());
+
+                $data .= "<tr><td colspan='2'>";
+                $data .= "Unable to retrieve database FAQ";
+                $data .= "</td></tr>";
+            }
+        }
+
+        // Close HTML table
+        $data .= "</table>";
+
+        // Return completed HTML
         return $data;
     }
 
@@ -435,10 +506,11 @@ class Child209 extends Company789 {
             $data .= $this->getSqlProduct909();
         }
         else if ($page == "Support") {
-            // Support page added in future labs
+            // Lab 14 - FAQ from MySQL
+            $data .= $this->getFAQ452();
         }
         else if ($page == "Contacts") {
-            // Lab 13 - Contact information from MySQL
+            // Lab 13 - Contacts from MySQL
             $data .= $this->getContacts926();
         }
         else {
@@ -469,7 +541,7 @@ print $object925->getHeader935(
 $object925->create_navbar_array();
 print $object925->getNavBar457();
 
-// Determine and display the selected page
+// Determine and display selected page
 $object925->setWhichPage();
 print $object925->getMain844();
 
